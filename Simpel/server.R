@@ -16,11 +16,36 @@ setwd("/home/gebruiker")
 print("work directory set")
 
 function(input, output) {
+  is_valid_ensemble_id <- function(ensembl_id, HS) {
+    # Check if the ensembl_id exists in the names of HS
+    if (ensembl_id %in% names(HS)) {
+      return(NULL) # Return NULL if the ensemble ID is valid
+    } else {
+      return("Invalid ensemble ID") # Return an error message if the ensemble ID is not valid
+    }
+  }
+  
+  
   showNotification("Finished loading", type = "default", duration = NULL, # Notification stays until clicked away
                    closeButton = TRUE) # Include a close button)
   observeEvent(input$run_button, {
     showNotification("Script started", type = "default", duration = NULL, # Notification stays until clicked away
                      closeButton = TRUE) # Include a close button)
+    
+    validate(
+      need(is.numeric(input$numeric_input_a), "Input A must be numeric"),
+      need(is.numeric(input$numeric_input_b), "Input B must be numeric"),
+      need(is.numeric(input$numeric_input_c), "Input C must be numeric"),
+      need(is.numeric(input$numeric_input_d), "Input D must be numeric"),
+      need(is.numeric(input$numeric_input_e), "Input E must be numeric"),
+      need(is_valid_ensemble_id(input$ensemble_id_input), "Invalid ensemble ID"),
+      need(input$oligo_length_range[1] < input$oligo_length_range[2], "Invalid oligo length range"),
+      need(length(input$oligo_length_range[1]:input$oligo_length_range[2]) > 0, "Oligo length range must not be empty")
+    )
+    
+    
+    
+    
     #######################################################################functions
     #Make the tox score function
     calculate_acute_neurotox <- function(xx) {
